@@ -1,0 +1,2024 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Розкладання на множники · Інтерактивний урок</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Nunito:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<style>
+:root {
+  --bg: #05080f;
+  --bg2: #0d1220;
+  --surface: #121929;
+  --surface2: #1a2436;
+  --border: rgba(255,255,255,0.08);
+  --text: #e8edf7;
+  --muted: #6b7a99;
+  --primary: #4f9dff;
+  --primary-glow: rgba(79,157,255,0.18);
+  --gold: #fbbf24;
+  --gold-glow: rgba(251,191,36,0.15);
+  --green: #34d399;
+  --green-glow: rgba(52,211,153,0.15);
+  --red: #f87171;
+  --purple: #a78bfa;
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+
+/* ── CANVAS BACKGROUND ─────────────────────────────── */
+#stars-canvas {
+  position: fixed; top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.4;
+}
+
+/* ── LAYOUT ─────────────────────────────────────────── */
+.page-wrap {
+  display: flex;
+  min-height: 100vh;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── SIDEBAR ─────────────────────────────────────────── */
+#sidebar {
+  width: 260px;
+  min-width: 260px;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  padding: 24px 0;
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+}
+
+.sidebar-logo {
+  padding: 0 24px 24px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+
+.sidebar-logo h1 {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--primary);
+  line-height: 1.3;
+}
+
+.sidebar-logo p {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.progress-bar-wrap {
+  padding: 0 24px;
+  margin-bottom: 20px;
+}
+
+.progress-label {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.progress-track {
+  height: 4px;
+  background: var(--surface2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--green));
+  border-radius: 4px;
+  width: 0%;
+  transition: width 0.4s ease;
+}
+
+.nav-section {
+  padding: 0 12px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  margin-bottom: 2px;
+}
+
+.nav-item:hover { background: var(--surface); color: var(--text); }
+.nav-item.active { background: var(--primary-glow); color: var(--primary); }
+.nav-item.done { color: var(--green); }
+.nav-item.done .nav-icon { color: var(--green); }
+
+.nav-icon {
+  width: 26px; height: 26px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--surface2);
+  border-radius: 8px;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.nav-item.active .nav-icon { background: var(--primary-glow); }
+.nav-item.done .nav-icon { background: var(--green-glow); }
+
+/* ── MAIN CONTENT ────────────────────────────────────── */
+#main {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+}
+
+/* ── HERO ────────────────────────────────────────────── */
+.hero {
+  padding: 80px 60px;
+  background: linear-gradient(135deg, var(--bg2) 0%, var(--bg) 100%);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute; top: -60px; right: -60px;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(79,157,255,0.08) 0%, transparent 70%);
+  border-radius: 50%;
+}
+
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--primary-glow);
+  border: 1px solid rgba(79,157,255,0.3);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-bottom: 20px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.hero h2 {
+  font-family: 'Unbounded', sans-serif;
+  font-size: clamp(28px, 4vw, 48px);
+  font-weight: 900;
+  line-height: 1.1;
+  margin-bottom: 16px;
+}
+
+.hero h2 span { color: var(--primary); }
+
+.hero p {
+  font-size: 16px;
+  color: var(--muted);
+  max-width: 560px;
+  margin-bottom: 32px;
+}
+
+.hero-formulas {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.formula-badge {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--gold);
+}
+
+/* ── SECTIONS ────────────────────────────────────────── */
+.lesson-section {
+  padding: 56px 60px;
+  border-bottom: 1px solid var(--border);
+  scroll-margin-top: 20px;
+}
+
+.lesson-section:last-child { border-bottom: none; }
+
+.section-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  margin-bottom: 36px;
+}
+
+.section-number {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 48px;
+  font-weight: 900;
+  color: var(--surface2);
+  line-height: 1;
+  min-width: 60px;
+  user-select: none;
+}
+
+.section-meta h3 {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.section-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.badge-theory { background: rgba(79,157,255,0.15); color: var(--primary); }
+.badge-practice { background: rgba(251,191,36,0.15); color: var(--gold); }
+.badge-test { background: rgba(52,211,153,0.15); color: var(--green); }
+
+/* ── STORY BLOCK ─────────────────────────────────────── */
+.story-block {
+  background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--gold);
+  border-radius: var(--radius);
+  padding: 24px 28px;
+  margin-bottom: 28px;
+  position: relative;
+}
+
+.story-block .story-icon {
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+
+.story-block h4 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+
+.story-block p { font-size: 14px; color: var(--muted); line-height: 1.7; }
+.story-block strong { color: var(--text); }
+
+/* ── FORMULA CARDS ───────────────────────────────────── */
+.formula-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.formula-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.formula-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--primary), var(--purple));
+}
+
+.formula-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(79,157,255,0.3);
+  box-shadow: 0 8px 32px rgba(79,157,255,0.1);
+}
+
+.formula-card .fc-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--primary);
+  font-family: 'JetBrains Mono', monospace;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.formula-card .fc-formula {
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+
+.formula-card .fc-desc {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* ── STEP-BY-STEP ────────────────────────────────────── */
+.steps-container {
+  margin: 24px 0;
+}
+
+.step {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+  opacity: 0;
+  transform: translateX(-20px);
+  transition: opacity 0.4s, transform 0.4s;
+}
+
+.step.visible { opacity: 1; transform: none; }
+
+.step-num {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--primary-glow);
+  border: 1px solid var(--primary);
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 13px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+
+.step-content {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 18px;
+  flex: 1;
+}
+
+.step-content .step-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 6px;
+}
+
+.step-content .step-math {
+  font-size: 15px;
+  margin: 6px 0;
+}
+
+.step-content .step-explain {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.reveal-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 8px 18px;
+  border-radius: var(--radius-sm);
+  font-family: 'Nunito', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin: 12px 0;
+}
+
+.reveal-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-glow);
+}
+
+/* ── QUIZ ────────────────────────────────────────────── */
+.quiz-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  margin-top: 36px;
+}
+
+.quiz-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.quiz-icon {
+  width: 36px; height: 36px;
+  background: var(--green-glow);
+  border: 1px solid rgba(52,211,153,0.3);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+
+.quiz-header h4 {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--green);
+}
+
+.quiz-question {
+  margin-bottom: 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.quiz-question:last-of-type { border-bottom: none; padding-bottom: 0; }
+
+.q-text {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 14px;
+  line-height: 1.5;
+}
+
+.q-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.q-option {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 14px;
+  color: var(--text);
+  text-align: left;
+  font-family: 'Nunito', sans-serif;
+}
+
+.q-option:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: var(--primary-glow);
+}
+
+.q-option.correct {
+  background: var(--green-glow);
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.q-option.wrong {
+  background: rgba(248,113,113,0.1);
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.q-option:disabled { cursor: default; }
+
+.q-feedback {
+  margin-top: 10px;
+  font-size: 13px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  display: none;
+}
+
+.q-feedback.show { display: block; }
+.q-feedback.correct { background: var(--green-glow); color: var(--green); }
+.q-feedback.wrong { background: rgba(248,113,113,0.1); color: var(--red); }
+
+.quiz-score {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  display: none;
+}
+
+.quiz-score.show { display: block; }
+
+.score-circle {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 22px;
+  font-weight: 900;
+  margin: 0 auto 12px;
+  border: 3px solid;
+}
+
+.score-circle.great { border-color: var(--green); color: var(--green); background: var(--green-glow); }
+.score-circle.ok { border-color: var(--gold); color: var(--gold); background: var(--gold-glow); }
+.score-circle.poor { border-color: var(--red); color: var(--red); background: rgba(248,113,113,0.1); }
+
+.quiz-submit {
+  background: linear-gradient(135deg, var(--primary), #7c3aed);
+  border: none;
+  color: white;
+  padding: 12px 28px;
+  border-radius: var(--radius-sm);
+  font-family: 'Unbounded', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 20px;
+  letter-spacing: 0.5px;
+}
+
+.quiz-submit:hover { opacity: 0.9; transform: translateY(-1px); }
+.quiz-submit:disabled { opacity: 0.4; cursor: default; transform: none; }
+
+.reset-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 8px 18px;
+  border-radius: var(--radius-sm);
+  font-family: 'Nunito', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  margin-left: 10px;
+  transition: all 0.2s;
+}
+.reset-btn:hover { border-color: var(--muted); color: var(--text); }
+
+/* ── VISUAL GEOMETRY ─────────────────────────────────── */
+.geometry-demo {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin: 20px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+/* ── HIGHLIGHT BOX ───────────────────────────────────── */
+.highlight-box {
+  background: linear-gradient(135deg, rgba(79,157,255,0.08) 0%, rgba(124,58,237,0.08) 100%);
+  border: 1px solid rgba(79,157,255,0.2);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin: 16px 0;
+}
+
+.highlight-box p { font-size: 14px; color: var(--text); }
+.highlight-box strong { color: var(--primary); }
+
+/* ── ALGORITHM BLOCK ─────────────────────────────────── */
+.algo-block {
+  background: var(--surface2);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin: 16px 0;
+}
+
+.algo-block h5 {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--primary);
+  font-family: 'JetBrains Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 12px;
+}
+
+.algo-step {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.algo-step-n {
+  color: var(--primary);
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 12px;
+  min-width: 20px;
+  margin-top: 2px;
+}
+
+/* ── COMPARISON TABLE ────────────────────────────────── */
+.compare-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 20px 0;
+  font-size: 14px;
+}
+
+.compare-table th {
+  background: var(--surface2);
+  padding: 12px 16px;
+  text-align: left;
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.compare-table th:first-child { border-radius: 10px 0 0 0; }
+.compare-table th:last-child { border-radius: 0 10px 0 0; }
+
+.compare-table td {
+  background: var(--surface);
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.compare-table tr:last-child td:first-child { border-radius: 0 0 0 10px; }
+.compare-table tr:last-child td:last-child { border-radius: 0 0 10px 0; }
+.compare-table tr:last-child td { border-bottom: none; }
+
+/* ── INPUT QUIZ ──────────────────────────────────────── */
+.input-group {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.q-input {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  color: var(--text);
+  width: 200px;
+  transition: border-color 0.2s;
+}
+
+.q-input:focus { outline: none; border-color: var(--primary); }
+.q-input.correct { border-color: var(--green); }
+.q-input.wrong { border-color: var(--red); }
+
+.check-btn {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'Nunito', sans-serif;
+  transition: all 0.2s;
+}
+.check-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+/* ── RESPONSIVE ──────────────────────────────────────── */
+@media (max-width: 900px) {
+  #sidebar { display: none; }
+  .lesson-section { padding: 40px 24px; }
+  .hero { padding: 48px 24px; }
+  .q-options { grid-template-columns: 1fr; }
+}
+
+/* ── ANIMATIONS ──────────────────────────────────────── */
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: none; }
+}
+
+.animate-in {
+  animation: fadeSlideUp 0.5s ease both;
+}
+
+/* Stagger for formula cards */
+.formula-card:nth-child(1) { animation-delay: 0.05s; }
+.formula-card:nth-child(2) { animation-delay: 0.1s; }
+.formula-card:nth-child(3) { animation-delay: 0.15s; }
+.formula-card:nth-child(4) { animation-delay: 0.2s; }
+
+/* SVG Geometry diagrams */
+.geo-svg text { font-family: 'JetBrains Mono', monospace; }
+
+/* Code/formula highlight */
+.code-expr {
+  font-family: 'JetBrains Mono', monospace;
+  background: var(--surface2);
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--gold);
+}
+
+.tip-box {
+  display: flex;
+  gap: 12px;
+  background: var(--gold-glow);
+  border: 1px solid rgba(251,191,36,0.2);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  margin: 12px 0;
+  font-size: 13px;
+}
+
+.tip-box .tip-icon { font-size: 18px; flex-shrink: 0; }
+.tip-box p { color: var(--text); line-height: 1.6; }
+
+/* ── SCROLLBAR ───────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 3px; }
+
+.katex { font-size: 1em; }
+.katex-display { margin: 12px 0; }
+</style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+
+<div class="page-wrap">
+
+<!-- ═══ SIDEBAR ═══════════════════════════════════════ -->
+<nav id="sidebar">
+  <div class="sidebar-logo">
+    <h1>Алгебра<br>Множники</h1>
+    <p>7–9 клас · Інтерактивний урок</p>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-label">
+      <span>Прогрес</span>
+      <span id="progress-text">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <a class="nav-item active" href="#sec-formulas" onclick="setActive(this)">
+      <div class="nav-icon">📐</div>
+      Базові формули
+    </a>
+    <a class="nav-item" href="#sec-factor" onclick="setActive(this)">
+      <div class="nav-icon">1</div>
+      Спільний множник
+    </a>
+    <a class="nav-item" href="#sec-group" onclick="setActive(this)">
+      <div class="nav-icon">2</div>
+      Метод групування
+    </a>
+    <a class="nav-item" href="#sec-direct" onclick="setActive(this)">
+      <div class="nav-icon">3</div>
+      Формули → добуток
+    </a>
+    <a class="nav-item" href="#sec-reverse" onclick="setActive(this)">
+      <div class="nav-icon">4</div>
+      Розкладання за формулами
+    </a>
+    <a class="nav-item" href="#sec-combo" onclick="setActive(this)">
+      <div class="nav-icon">5</div>
+      Комбіновані задачі
+    </a>
+    <a class="nav-item" href="#sec-advanced" onclick="setActive(this)">
+      <div class="nav-icon">6</div>
+      Поглиблена практика
+    </a>
+    <a class="nav-item" href="#sec-final" onclick="setActive(this)">
+      <div class="nav-icon">🏆</div>
+      Фінальний тест
+    </a>
+  </div>
+</nav>
+
+<!-- ═══ MAIN ═══════════════════════════════════════════ -->
+<main id="main">
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-tag">✦ Метод Фейнмана</div>
+  <h2>Розкладання виразів<br>на <span>множники</span></h2>
+  <p>Алгебра — це мова. Кожна формула — це зручний «словник», який дозволяє записати складне простіше. Сьогодні ти навчишся читати вирази як детектив.</p>
+  <div class="hero-formulas">
+    <div class="formula-badge">$(a+b)^2$</div>
+    <div class="formula-badge">$(a-b)^2$</div>
+    <div class="formula-badge">$a^2-b^2$</div>
+    <div class="formula-badge">$a^3\pm b^3$</div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 0: BASE FORMULAS -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section class="lesson-section" id="sec-formulas">
+  <div class="section-header">
+    <div class="section-number">00</div>
+    <div class="section-meta">
+      <h3>Базові формули</h3>
+      <span class="section-badge badge-theory">Теорія</span>
+    </div>
+  </div>
+
+  <div class="story-block">
+    <div class="story-icon">🏗️</div>
+    <h4>Аналогія Фейнмана: Архітектор і плитки</h4>
+    <p>
+      Уяви архітектора, який плиткує квадратний зал зі стороною <strong>(a + b)</strong> метрів.
+      Він ділить зал на 4 зони: великий квадрат $a×a$, два прямокутники $a×b$ і маленький квадрат $b×b$.
+      <br><br>
+      Загальна площа: <strong>$a^2 + 2ab + b^2$</strong> — ось звідки береться формула квадрата суми!
+    </p>
+  </div>
+
+  <!-- Visual geometry demo -->
+  <div class="geometry-demo">
+    <svg width="200" height="200" viewBox="0 0 200 200">
+      <rect x="10" y="10" width="120" height="120" fill="rgba(79,157,255,0.2)" stroke="var(--primary)" stroke-width="2" rx="3"/>
+      <rect x="130" y="10" width="60" height="120" fill="rgba(167,139,250,0.2)" stroke="var(--purple)" stroke-width="2" rx="3"/>
+      <rect x="10" y="130" width="120" height="60" fill="rgba(167,139,250,0.2)" stroke="var(--purple)" stroke-width="2" rx="3"/>
+      <rect x="130" y="130" width="60" height="60" fill="rgba(251,191,36,0.2)" stroke="var(--gold)" stroke-width="2" rx="3"/>
+      <text x="70" y="75" text-anchor="middle" fill="var(--primary)" font-size="18" font-weight="bold">a²</text>
+      <text x="160" y="75" text-anchor="middle" fill="var(--purple)" font-size="14">ab</text>
+      <text x="70" y="162" text-anchor="middle" fill="var(--purple)" font-size="14">ab</text>
+      <text x="160" y="162" text-anchor="middle" fill="var(--gold)" font-size="13">b²</text>
+      <text x="70" y="196" text-anchor="middle" fill="var(--muted)" font-size="10">← a →</text>
+      <text x="160" y="196" text-anchor="middle" fill="var(--muted)" font-size="10">← b →</text>
+    </svg>
+    <div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:10px">$(a+b)^2$ = сума площ усіх 4 частин:</p>
+      <p style="font-size:14px">$a^2 + ab + ab + b^2$</p>
+      <p style="font-size:14px;color:var(--primary);margin-top:6px">$= a^2 + 2ab + b^2$ ✓</p>
+    </div>
+  </div>
+
+  <div class="formula-grid">
+    <div class="formula-card animate-in">
+      <div class="fc-label">Квадрат суми</div>
+      <div class="fc-formula">$$(a+b)^2 = a^2 + 2ab + b^2$$</div>
+      <div class="fc-desc">«Перший в квадрат, плюс подвоєний добуток, плюс другий в квадрат»</div>
+    </div>
+    <div class="formula-card animate-in">
+      <div class="fc-label">Квадрат різниці</div>
+      <div class="fc-formula">$$(a-b)^2 = a^2 - 2ab + b^2$$</div>
+      <div class="fc-desc">Все те саме, але середній член від'ємний</div>
+    </div>
+    <div class="formula-card animate-in">
+      <div class="fc-label">Різниця квадратів</div>
+      <div class="fc-formula">$$a^2 - b^2 = (a-b)(a+b)$$</div>
+      <div class="fc-desc">Різниця квадратів — завжди два множники!</div>
+    </div>
+    <div class="formula-card animate-in">
+      <div class="fc-label">Куби (сума / різниця)</div>
+      <div class="fc-formula">$$a^3 \pm b^3 = (a \pm b)(a^2 \mp ab + b^2)$$</div>
+      <div class="fc-desc">Двочлен × неповний квадрат суми/різниці</div>
+    </div>
+  </div>
+
+  <div class="tip-box">
+    <div class="tip-icon">💡</div>
+    <p><strong>Мнемоніка Фейнмана:</strong> «Якщо ти не можеш пояснити щось просто — ти ще не зрозумів цього.» Спробуй пояснити кожну формулу через площу фігури або кількість предметів.</p>
+  </div>
+
+  <!-- QUIZ 0 -->
+  <div class="quiz-block" id="quiz-0">
+    <div class="quiz-header">
+      <div class="quiz-icon">📝</div>
+      <h4>Тест: Базові формули</h4>
+    </div>
+
+    <div class="quiz-question" data-qid="q0-1">
+      <div class="q-text">1. Яка формула описує розкладання $a^2 - b^2$?</div>
+      <div class="q-options">
+        <button class="q-option" data-correct="false" onclick="selectOption(this, false)">$(a+b)^2$</button>
+        <button class="q-option" data-correct="true" onclick="selectOption(this, true)">$(a-b)(a+b)$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this, false)">$(a-b)^2$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this, false)">$a(a-b)$</button>
+      </div>
+      <div class="q-feedback" id="fb-q0-1"></div>
+    </div>
+
+    <div class="quiz-question" data-qid="q0-2">
+      <div class="q-text">2. Розкрий дужки: $(x+5)^2 = ?$</div>
+      <div class="q-options">
+        <button class="q-option" data-correct="false" onclick="selectOption(this, false)">$x^2 + 25$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this, false)">$x^2 + 5x + 25$</button>
+        <button class="q-option" data-correct="true" onclick="selectOption(this, true)">$x^2 + 10x + 25$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this, false)">$x^2 - 10x + 25$</button>
+      </div>
+      <div class="q-feedback" id="fb-q0-2"></div>
+    </div>
+
+    <div class="quiz-question" data-qid="q0-3">
+      <div class="q-text">3. Чому формула $(a-b)^2 = a^2 - 2ab + b^2$, а не $a^2 - b^2$?</div>
+      <div class="q-options">
+        <button class="q-option" data-correct="false" onclick="selectOption(this, false)">Бо $b$ береться зі знаком $-$</button>
+        <button class="q-option" data-correct="true" onclick="selectOption(this, true)">Бо $(a-b)^2 = (a-b)(a-b)$, і при множенні з'являється $-2ab$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this, false)">Це просто правило без пояснення</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this, false)">Бо $(-b)^2 = -b^2$</button>
+      </div>
+      <div class="q-feedback" id="fb-q0-3"></div>
+    </div>
+
+    <div style="text-align:center">
+      <button class="quiz-submit" onclick="submitQuiz('quiz-0', 3)">Перевірити відповіді</button>
+      <button class="reset-btn" onclick="resetQuiz('quiz-0')">Спробувати ще раз</button>
+    </div>
+    <div class="quiz-score" id="score-quiz-0"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 1: COMMON FACTOR -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section class="lesson-section" id="sec-factor">
+  <div class="section-header">
+    <div class="section-number">01</div>
+    <div class="section-meta">
+      <h3>Винесення спільного множника</h3>
+      <span class="section-badge badge-theory">Теорія + Практика</span>
+    </div>
+  </div>
+
+  <div class="story-block">
+    <div class="story-icon">🎒</div>
+    <h4>Аналогія: Пакування рюкзаків</h4>
+    <p>
+      Уяви: є <strong>12 яблук і 8 апельсинів</strong>. Ти хочеш розкласти їх у пакети так, щоб у кожному пакеті було <strong>однакова кількість фруктів</strong> і щоб не залишалось зайвих.
+      <br><br>
+      Скільки фруктів в одному пакеті? НСД(12, 8) = <strong>4</strong>. Отримуємо 4 пакети по 3 яблука та 4 пакети по 2 апельсини.
+      <br>В алгебрі: $12x + 8 = 4(3x + 2)$ — ось що означає «винести спільний множник».
+    </p>
+  </div>
+
+  <div class="algo-block">
+    <h5>🔧 Алгоритм винесення</h5>
+    <div class="algo-step"><span class="algo-step-n">1.</span><span>Знайти <strong>НСД числових коефіцієнтів</strong> всіх доданків</span></div>
+    <div class="algo-step"><span class="algo-step-n">2.</span><span>Знайти <strong>мінімальний степінь</strong> кожної змінної, що зустрічається в усіх доданках</span></div>
+    <div class="algo-step"><span class="algo-step-n">3.</span><span>Спільний множник = добуток НСД та змінних з мінімальними степенями</span></div>
+    <div class="algo-step"><span class="algo-step-n">4.</span><span>Поділити кожний доданок на спільний множник → записати в дужках</span></div>
+  </div>
+
+  <h4 style="font-size:15px;font-weight:700;margin:24px 0 12px">Покрокові приклади</h4>
+
+  <div id="example-1">
+    <div class="highlight-box">
+      <p>Завдання: розкласти $12x^3 - 8x^2$ на множники</p>
+    </div>
+    <button class="reveal-btn" onclick="revealSteps('steps-1')">▶ Показати розв'язання крок за кроком</button>
+    <div id="steps-1" style="display:none">
+      <div class="steps-container">
+        <div class="step"><div class="step-num">1</div><div class="step-content"><div class="step-title">Числові коефіцієнти: 12 і 8</div><div class="step-math">$\text{НСД}(12, 8) = 4$</div></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content"><div class="step-title">Змінна $x$: степені 3 і 2</div><div class="step-math">Мінімальний степінь: $x^2$</div></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content"><div class="step-title">Спільний множник</div><div class="step-math">$4x^2$</div></div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-content"><div class="step-title">Ділимо кожний доданок</div><div class="step-math">$12x^3 \div 4x^2 = 3x$, $\quad 8x^2 \div 4x^2 = 2$</div></div></div>
+        <div class="step"><div class="step-num">✓</div><div class="step-content" style="background:var(--green-glow);border-color:rgba(52,211,153,0.3)"><div class="step-title" style="color:var(--green)">Відповідь</div><div class="step-math">$12x^3 - 8x^2 = \boldsymbol{4x^2(3x - 2)}$</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:20px" id="example-2">
+    <div class="highlight-box">
+      <p>Завдання: розкласти $6a^2b - 9ab^2 + 3ab$ на множники</p>
+    </div>
+    <button class="reveal-btn" onclick="revealSteps('steps-2')">▶ Показати розв'язання</button>
+    <div id="steps-2" style="display:none">
+      <div class="steps-container">
+        <div class="step"><div class="step-num">1</div><div class="step-content"><div class="step-title">НСД(6, 9, 3) = 3</div></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content"><div class="step-title">Мін. степінь $a$: 1, мін. степінь $b$: 1</div><div class="step-math">Спільний множник: $3ab$</div></div></div>
+        <div class="step"><div class="step-num">✓</div><div class="step-content" style="background:var(--green-glow);border-color:rgba(52,211,153,0.3)"><div class="step-title" style="color:var(--green)">Відповідь</div><div class="step-math">$= 3ab(2a - 3b + 1)$</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ 1 -->
+  <div class="quiz-block" id="quiz-1">
+    <div class="quiz-header">
+      <div class="quiz-icon">📝</div>
+      <h4>Тест: Спільний множник</h4>
+    </div>
+
+    <div class="quiz-question" data-qid="q1-1">
+      <div class="q-text">1. Який спільний множник у виразі $15x^4 - 10x^3 + 5x^2$?</div>
+      <div class="q-options">
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$5x^3$</button>
+        <button class="q-option" data-correct="true" onclick="selectOption(this,true)">$5x^2$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$15x^4$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$5x$</button>
+      </div>
+      <div class="q-feedback" id="fb-q1-1"></div>
+    </div>
+
+    <div class="quiz-question" data-qid="q1-2">
+      <div class="q-text">2. Розкласти: $20m^3n - 16m^2n^2 = ?$</div>
+      <div class="q-options">
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$4mn(5m^2 - 4mn)$</button>
+        <button class="q-option" data-correct="true" onclick="selectOption(this,true)">$4m^2n(5m - 4n)$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$4m^2(5m - 4n^2)$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$2m^2n(10m - 8n)$</button>
+      </div>
+      <div class="q-feedback" id="fb-q1-2"></div>
+    </div>
+
+    <div class="quiz-question" data-qid="q1-3">
+      <div class="q-text">3. Правда чи брехня: при виносі спільного множника $3a$ з виразу $9a^2 - 6a$ отримаємо $3a(3a - 2)$?</div>
+      <div class="q-options">
+        <button class="q-option" data-correct="true" onclick="selectOption(this,true)">✓ Правда</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">✗ Брехня</button>
+      </div>
+      <div class="q-feedback" id="fb-q1-3"></div>
+    </div>
+
+    <div class="quiz-question" data-qid="q1-4">
+      <div class="q-text">4. Задача з реального світу: прямокутник має площу $8x^3 + 12x^2$ кв. метрів. Якщо одна сторона дорівнює $4x^2$, яка інша?</div>
+      <div class="q-options">
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$2x + 3$</button>
+        <button class="q-option" data-correct="true" onclick="selectOption(this,true)">$2x + 3$ (отримано з $4x^2(2x+3)$)</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$8x + 12$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$4x^2$</button>
+      </div>
+      <div class="q-feedback" id="fb-q1-4"></div>
+    </div>
+
+    <div style="text-align:center">
+      <button class="quiz-submit" onclick="submitQuiz('quiz-1', 4)">Перевірити відповіді</button>
+      <button class="reset-btn" onclick="resetQuiz('quiz-1')">Спробувати ще раз</button>
+    </div>
+    <div class="quiz-score" id="score-quiz-1"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 2: GROUPING -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section class="lesson-section" id="sec-group">
+  <div class="section-header">
+    <div class="section-number">02</div>
+    <div class="section-meta">
+      <h3>Метод групування</h3>
+      <span class="section-badge badge-theory">Теорія + Практика</span>
+    </div>
+  </div>
+
+  <div class="story-block">
+    <div class="story-icon">☕</div>
+    <h4>Аналогія: Кав'ярня і напої</h4>
+    <p>
+      У кав'ярні 4 пункти меню: <strong>2 чашки лате, 3 порції торта, 2 чашки капучіно, 3 шматки пирога</strong>.
+      Якщо спробувати знайти ОДИН спільний множник для всіх — не вийде.
+      <br><br>
+      Але якщо ЗГРУПУВАТИ: <em>(лате + капучіно)</em> = $2$ чашки × (щось), і <em>(торт + пиріг)</em> = $3$ × (щось) — стає зрозуміло!
+      <br>В алгебрі: $ax + ay + bx + by = a(x+y) + b(x+y) = (x+y)(a+b)$.
+    </p>
+  </div>
+
+  <div class="algo-block">
+    <h5>🔧 Алгоритм групування</h5>
+    <div class="algo-step"><span class="algo-step-n">1.</span><span>Розбити доданки на групи (зазвичай по 2)</span></div>
+    <div class="algo-step"><span class="algo-step-n">2.</span><span>У кожній групі винести свій спільний множник</span></div>
+    <div class="algo-step"><span class="algo-step-n">3.</span><span>Переконатись, що в дужках однакові вирази</span></div>
+    <div class="algo-step"><span class="algo-step-n">4.</span><span>Винести цей вираз в дужках як спільний множник</span></div>
+  </div>
+
+  <div style="margin-top:20px">
+    <div class="highlight-box">
+      <p>Завдання: розкласти $ax + ay + bx + by$</p>
+    </div>
+    <button class="reveal-btn" onclick="revealSteps('steps-3')">▶ Показати розв'язання</button>
+    <div id="steps-3" style="display:none">
+      <div class="steps-container">
+        <div class="step"><div class="step-num">1</div><div class="step-content"><div class="step-title">Групуємо</div><div class="step-math">$(ax + ay) + (bx + by)$</div></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content"><div class="step-title">Виносимо в кожній групі</div><div class="step-math">$a(x + y) + b(x + y)$</div></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content"><div class="step-title">Спільний множник $(x+y)$</div><div class="step-math">$(x + y)(a + b)$</div></div></div>
+        <div class="step"><div class="step-num">✓</div><div class="step-content" style="background:var(--green-glow);border-color:rgba(52,211,153,0.3)"><div class="step-title" style="color:var(--green)">Відповідь</div><div class="step-math">$ax + ay + bx + by = (x+y)(a+b)$</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:20px">
+    <div class="highlight-box">
+      <p>Складніший приклад: $3x^2 - 6x + x - 2$</p>
+    </div>
+    <button class="reveal-btn" onclick="revealSteps('steps-4')">▶ Показати розв'язання</button>
+    <div id="steps-4" style="display:none">
+      <div class="steps-container">
+        <div class="step"><div class="step-num">1</div><div class="step-content"><div class="step-title">Групуємо</div><div class="step-math">$(3x^2 - 6x) + (x - 2)$</div></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content"><div class="step-title">Виносимо</div><div class="step-math">$3x(x - 2) + 1(x - 2)$</div><div class="step-explain">Зверни увагу: з $(x-2)$ виносимо $1$, щоб не втратити</div></div></div>
+        <div class="step"><div class="step-num">✓</div><div class="step-content" style="background:var(--green-glow);border-color:rgba(52,211,153,0.3)"><div class="step-title" style="color:var(--green)">Відповідь</div><div class="step-math">$(x - 2)(3x + 1)$</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip-box" style="margin-top:20px">
+    <div class="tip-icon">⚠️</div>
+    <p>Якщо після групування вирази в дужках <strong>не збігаються</strong> — спробуй переставити доданки або змінити знак при групуванні!</p>
+  </div>
+
+  <!-- QUIZ 2 -->
+  <div class="quiz-block" id="quiz-2">
+    <div class="quiz-header">
+      <div class="quiz-icon">📝</div>
+      <h4>Тест: Метод групування</h4>
+    </div>
+
+    <div class="quiz-question" data-qid="q2-1">
+      <div class="q-text">1. Розкласти методом групування: $mn - m + n - 1 = ?$</div>
+      <div class="q-options">
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$m(n-1)+1(n-1)$</button>
+        <button class="q-option" data-correct="true" onclick="selectOption(this,true)">$(m+1)(n-1)$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$(mn+1)(n-1)$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$m(n+1)-1(n+1)$</button>
+      </div>
+      <div class="q-feedback" id="fb-q2-1"></div>
+    </div>
+
+    <div class="quiz-question" data-qid="q2-2">
+      <div class="q-text">2. Розкласти: $2xy + 4x - 3y - 6 = ?$</div>
+      <div class="q-options">
+        <button class="q-option" data-correct="true" onclick="selectOption(this,true)">$(y+2)(2x-3)$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$(2x+3)(y-2)$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$(y-2)(2x+3)$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$(2xy-6)(4x-3y)$</button>
+      </div>
+      <div class="q-feedback" id="fb-q2-2"></div>
+    </div>
+
+    <div class="quiz-question" data-qid="q2-3">
+      <div class="q-text">3. Чому важливо перевірити знак при виносі множника з другої групи?</div>
+      <div class="q-options">
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">Не важливо, знак не змінює результату</button>
+        <button class="q-option" data-correct="true" onclick="selectOption(this,true)">Щоб вирази в дужках збіглись і можна було винести спільний множник</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">Бо від знаку залежить лише краса запису</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">Щоб спростити числові коефіцієнти</button>
+      </div>
+      <div class="q-feedback" id="fb-q2-3"></div>
+    </div>
+
+    <div style="text-align:center">
+      <button class="quiz-submit" onclick="submitQuiz('quiz-2', 3)">Перевірити відповіді</button>
+      <button class="reset-btn" onclick="resetQuiz('quiz-2')">Спробувати ще раз</button>
+    </div>
+    <div class="quiz-score" id="score-quiz-2"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 3: DIRECT USE OF FORMULAS -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section class="lesson-section" id="sec-direct">
+  <div class="section-header">
+    <div class="section-number">03</div>
+    <div class="section-meta">
+      <h3>Формули: добуток → многочлен</h3>
+      <span class="section-badge badge-theory">Пряме застосування</span>
+    </div>
+  </div>
+
+  <div class="story-block">
+    <div class="story-icon">🌾</div>
+    <h4>Аналогія: Фермер і поле</h4>
+    <p>
+      Фермер має квадратне поле зі стороною $(2x + 3)$ метрів. Яка площа?
+      <br><br>
+      Площа = $(2x+3)^2$. Але щоб замовити стільки добрива, потрібна конкретна формула в метрах квадратних. 
+      Застосовуємо формулу і отримуємо: $4x^2 + 12x + 9$.
+      Тепер, якщо $x = 5$ метрів, площа = $4·25 + 12·5 + 9 = 169$ кв.м. ✓
+    </p>
+  </div>
+
+  <div class="formula-grid">
+    <div class="formula-card">
+      <div class="fc-label">$(2x+3)^2$ — приклад</div>
+      <div class="fc-formula">$$(2x+3)^2 = 4x^2 + 12x + 9$$</div>
+      <div class="fc-desc">$a=2x$, $b=3$: $a^2=4x^2$, $2ab=12x$, $b^2=9$</div>
+    </div>
+    <div class="formula-card">
+      <div class="fc-label">$(3y-1)^2$ — приклад</div>
+      <div class="fc-formula">$$(3y-1)^2 = 9y^2 - 6y + 1$$</div>
+      <div class="fc-desc">$a=3y$, $b=1$: мінус перед середнім членом!</div>
+    </div>
+  </div>
+
+  <h4 style="font-size:15px;font-weight:700;margin:24px 0 12px">Ключова навичка: розпізнавання структури</h4>
+
+  <table class="compare-table">
+    <thead>
+      <tr>
+        <th>Вираз</th>
+        <th>Що це?</th>
+        <th>Результат</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>$(x+7)^2$</td>
+        <td>Квадрат суми, $a=x$, $b=7$</td>
+        <td>$x^2 + 14x + 49$</td>
+      </tr>
+      <tr>
+        <td>$(5-a)^2$</td>
+        <td>Квадрат різниці, $a=5$, $b=a$</td>
+        <td>$25 - 10a + a^2$</td>
+      </tr>
+      <tr>
+        <td>$(x+4)(x-4)$</td>
+        <td>Сума×різниця → різниця квадратів</td>
+        <td>$x^2 - 16$</td>
+      </tr>
+      <tr>
+        <td>$(2m+1)(4m^2-2m+1)$</td>
+        <td>Сума кубів (перевір: $a=2m$, $b=1$)</td>
+        <td>$8m^3 + 1$</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- QUIZ 3 -->
+  <div class="quiz-block" id="quiz-3">
+    <div class="quiz-header">
+      <div class="quiz-icon">📝</div>
+      <h4>Тест: Пряме застосування формул</h4>
+    </div>
+
+    <div class="quiz-question" data-qid="q3-1">
+      <div class="q-text">1. $(x - 4)^2 = ?$</div>
+      <div class="q-options">
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$x^2 - 16$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$x^2 + 8x + 16$</button>
+        <button class="q-option" data-correct="true" onclick="selectOption(this,true)">$x^2 - 8x + 16$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$x^2 - 4x + 16$</button>
+      </div>
+      <div class="q-feedback" id="fb-q3-1"></div>
+    </div>
+
+    <div class="quiz-question" data-qid="q3-2">
+      <div class="q-text">2. $(3a + 2b)(3a - 2b) = ?$</div>
+      <div class="q-options">
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$9a^2 + 4b^2$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$9a^2 - 12ab + 4b^2$</button>
+        <button class="q-option" data-correct="true" onclick="selectOption(this,true)">$9a^2 - 4b^2$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$3a^2 - 2b^2$</button>
+      </div>
+      <div class="q-feedback" id="fb-q3-2"></div>
+    </div>
+
+    <div class="quiz-question" data-qid="q3-3">
+      <div class="q-text">3. Фермер Іван хоче знати площу квадратного городу зі стороною $(x+6)$ м. Яка формула?</div>
+      <div class="q-options">
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$x^2 + 36$</button>
+        <button class="q-option" data-correct="true" onclick="selectOption(this,true)">$x^2 + 12x + 36$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$x^2 + 6x + 36$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$4x + 24$</button>
+      </div>
+      <div class="q-feedback" id="fb-q3-3"></div>
+    </div>
+
+    <div class="quiz-question" data-qid="q3-4">
+      <div class="q-text">4. $(2x+1)^2 + (2x-1)^2 = ?$ (спростити)</div>
+      <div class="q-options">
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$8x^2 + 2$</button>
+        <button class="q-option" data-correct="true" onclick="selectOption(this,true)">$8x^2 + 2$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$4x^2 + 4x + 1 + 4x^2 - 4x + 1 = 8x^2$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$16x^2$</button>
+      </div>
+      <div class="q-feedback" id="fb-q3-4"></div>
+    </div>
+
+    <div style="text-align:center">
+      <button class="quiz-submit" onclick="submitQuiz('quiz-3', 4)">Перевірити відповіді</button>
+      <button class="reset-btn" onclick="resetQuiz('quiz-3')">Спробувати ще раз</button>
+    </div>
+    <div class="quiz-score" id="score-quiz-3"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 4: REVERSE -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section class="lesson-section" id="sec-reverse">
+  <div class="section-header">
+    <div class="section-number">04</div>
+    <div class="section-meta">
+      <h3>Розкладання за формулами</h3>
+      <span class="section-badge badge-practice">Зворотний напрямок</span>
+    </div>
+  </div>
+
+  <div class="story-block">
+    <div class="story-icon">🕵️</div>
+    <h4>Аналогія: Детектив формул</h4>
+    <p>
+      Уяви детектива, який бачить <strong>три сліди</strong>: $x^2$, $\;-16$, $\;$ і знак мінус між ними.
+      <br><br>
+      Детектив думає: «$x^2$ — це $x$ в квадраті. $16 = 4^2$. Різниця квадратів!» 
+      Отже: $x^2 - 16 = (x-4)(x+4)$.
+      <br><br>
+      Твоя задача — бути таким детективом: <strong>розпізнати структуру виразу і підібрати формулу</strong>.
+    </p>
+  </div>
+
+  <div class="algo-block">
+    <h5>🔍 Алгоритм детектива</h5>
+    <div class="algo-step"><span class="algo-step-n">?</span><span><strong>Два доданки, обидва — точні квадрати, мінус:</strong> → Різниця квадратів</span></div>
+    <div class="algo-step"><span class="algo-step-n">?</span><span><strong>Три доданки, перший і останній — точні квадрати, середній = 2ab:</strong> → Квадрат суми/різниці</span></div>
+    <div class="algo-step"><span class="algo-step-n">?</span><span><strong>Два доданки, куби:</strong> → Сума або різниця кубів</span></div>
+  </div>
+
+  <div style="margin-top:20px">
+    <div class="highlight-box">
+      <p>Завдання: розкласти $4x^2 + 12x + 9$</p>
+    </div>
+    <button class="reveal-btn" onclick="revealSteps('steps-5')">▶ Розв'язання</button>
+    <div id="steps-5" style="display:none">
+      <div class="steps-container">
+        <div class="step"><div class="step-num">1</div><div class="step-content"><div class="step-title">Перевіряємо: перший та останній члени — квадрати?</div><div class="step-math">$4x^2 = (2x)^2$, $\quad 9 = 3^2$ ✓</div></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content"><div class="step-title">Середній член = 2·(2x)·3 ?</div><div class="step-math">$2 \cdot 2x \cdot 3 = 12x$ ✓</div></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content"><div class="step-title">Всі знаки «плюс» → квадрат суми!</div><div class="step-math">$4x^2 + 12x + 9 = (2x + 3)^2$</div></div></div>
+        <div class="step"><div class="step-num">✓</div><div class="step-content" style="background:var(--green-glow);border-color:rgba(52,211,153,0.3)"><div class="step-title" style="color:var(--green)">Перевірка: розкриємо дужки назад</div><div class="step-math">$(2x+3)^2 = 4x^2 + 12x + 9$ ✓</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:20px">
+    <div class="highlight-box">
+      <p>Завдання: розкласти $25 - 49y^2$</p>
+    </div>
+    <button class="reveal-btn" onclick="revealSteps('steps-6')">▶ Розв'язання</button>
+    <div id="steps-6" style="display:none">
+      <div class="steps-container">
+        <div class="step"><div class="step-num">1</div><div class="step-content"><div class="step-title">$25 = 5^2$, $\;49y^2 = (7y)^2$, знак «мінус»</div></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content"><div class="step-title">Різниця квадратів!</div><div class="step-math">$a^2 - b^2 = (a-b)(a+b)$<br>$a = 5, \; b = 7y$</div></div></div>
+        <div class="step"><div class="step-num">✓</div><div class="step-content" style="background:var(--green-glow);border-color:rgba(52,211,153,0.3)"><div class="step-title" style="color:var(--green)">Відповідь</div><div class="step-math">$25 - 49y^2 = (5 - 7y)(5 + 7y)$</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ 4 -->
+  <div class="quiz-block" id="quiz-4">
+    <div class="quiz-header">
+      <div class="quiz-icon">📝</div>
+      <h4>Тест: Зворотне застосування формул</h4>
+    </div>
+
+    <div class="quiz-question" data-qid="q4-1">
+      <div class="q-text">1. Розкласти: $x^2 - 25 = ?$</div>
+      <div class="q-options">
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$(x-5)^2$</button>
+        <button class="q-option" data-correct="true" onclick="selectOption(this,true)">$(x-5)(x+5)$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$(x+5)^2$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$x(x-25)$</button>
+      </div>
+      <div class="q-feedback" id="fb-q4-1"></div>
+    </div>
+
+    <div class="quiz-question" data-qid="q4-2">
+      <div class="q-text">2. Розкласти: $9m^2 - 12m + 4 = ?$</div>
+      <div class="q-options">
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$(9m - 4)^2$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$(3m + 2)^2$</button>
+        <button class="q-option" data-correct="true" onclick="selectOption(this,true)">$(3m - 2)^2$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$(3m - 2)(3m + 2)$</button>
+      </div>
+      <div class="q-feedback" id="fb-q4-2"></div>
+    </div>
+
+    <div class="quiz-question" data-qid="q4-3">
+      <div class="q-text">3. Розкласти: $8a^3 + 27 = ?$ (підказка: $8a^3 = (2a)^3$, $27 = 3^3$)</div>
+      <div class="q-options">
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$(2a+3)^3$</button>
+        <button class="q-option" data-correct="true" onclick="selectOption(this,true)">$(2a+3)(4a^2 - 6a + 9)$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$(2a+3)(4a^2 + 6a + 9)$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$(2a-3)(4a^2+6a+9)$</button>
+      </div>
+      <div class="q-feedback" id="fb-q4-3"></div>
+    </div>
+
+    <div class="quiz-question" data-qid="q4-4">
+      <div class="q-text">4. Вираз $x^2 + 6x + 8$ — чи є це повний квадрат двочлена?</div>
+      <div class="q-options">
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">Так, це $(x+3)^2 - 1$</button>
+        <button class="q-option" data-correct="true" onclick="selectOption(this,true)">Ні: $(x+3)^2 = x^2+6x+9$, а не $+8$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">Так, це $(x+4)(x+2)^2$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">Так, $(x+2\sqrt{2})^2$</button>
+      </div>
+      <div class="q-feedback" id="fb-q4-4"></div>
+    </div>
+
+    <div style="text-align:center">
+      <button class="quiz-submit" onclick="submitQuiz('quiz-4', 4)">Перевірити відповіді</button>
+      <button class="reset-btn" onclick="resetQuiz('quiz-4')">Спробувати ще раз</button>
+    </div>
+    <div class="quiz-score" id="score-quiz-4"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 5: COMBO -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section class="lesson-section" id="sec-combo">
+  <div class="section-header">
+    <div class="section-number">05</div>
+    <div class="section-meta">
+      <h3>Комбіновані методи</h3>
+      <span class="section-badge badge-practice">Комбінація</span>
+    </div>
+  </div>
+
+  <div class="story-block">
+    <div class="story-icon">🏗️</div>
+    <h4>Аналогія: Інженер мостів</h4>
+    <p>
+      Інженер не завжди застосовує лише один інструмент. Спочатку він виносить усе спільне (фундамент), 
+      а потім застосовує формули для складних вузлів.
+      <br><br>
+      В алгебрі: $2x^3 - 8x = 2x(x^2 - 4) = 2x(x-2)(x+2)$.
+      Спочатку — спільний множник, потім — різниця квадратів.
+    </p>
+  </div>
+
+  <div class="algo-block">
+    <h5>🔧 Стратегія комбінування</h5>
+    <div class="algo-step"><span class="algo-step-n">1.</span><span><strong>Спочатку</strong> — перевіряємо спільний множник. Завжди!</span></div>
+    <div class="algo-step"><span class="algo-step-n">2.</span><span><strong>Потім</strong> — перевіряємо, чи можна застосувати формулу до того, що залишилось в дужках</span></div>
+    <div class="algo-step"><span class="algo-step-n">3.</span><span><strong>Або</strong> — групування + формула</span></div>
+    <div class="algo-step"><span class="algo-step-n">4.</span><span><strong>Перевірка</strong> — завжди розкривай дужки назад!</span></div>
+  </div>
+
+  <div style="margin-top:20px">
+    <div class="highlight-box">
+      <p>Завдання: розкласти $3x^4 - 75x^2$</p>
+    </div>
+    <button class="reveal-btn" onclick="revealSteps('steps-7')">▶ Розв'язання</button>
+    <div id="steps-7" style="display:none">
+      <div class="steps-container">
+        <div class="step"><div class="step-num">1</div><div class="step-content"><div class="step-title">Спільний множник $3x^2$</div><div class="step-math">$3x^2(x^2 - 25)$</div></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content"><div class="step-title">У дужках — різниця квадратів!</div><div class="step-math">$x^2 - 25 = (x-5)(x+5)$</div></div></div>
+        <div class="step"><div class="step-num">✓</div><div class="step-content" style="background:var(--green-glow);border-color:rgba(52,211,153,0.3)"><div class="step-title" style="color:var(--green)">Відповідь</div><div class="step-math">$3x^4 - 75x^2 = 3x^2(x-5)(x+5)$</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:20px">
+    <div class="highlight-box">
+      <p>Завдання: розкласти $2x^3 - 4x^2 - 6x$</p>
+    </div>
+    <button class="reveal-btn" onclick="revealSteps('steps-8')">▶ Розв'язання</button>
+    <div id="steps-8" style="display:none">
+      <div class="steps-container">
+        <div class="step"><div class="step-num">1</div><div class="step-content"><div class="step-title">Спільний множник $2x$</div><div class="step-math">$2x(x^2 - 2x - 3)$</div></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content"><div class="step-title">Розкладаємо тричлен $x^2 - 2x - 3$</div><div class="step-math">Шукаємо числа: добуток $= -3$, сума $= -2$<br>Це $-3$ і $+1$</div></div></div>
+        <div class="step"><div class="step-num">✓</div><div class="step-content" style="background:var(--green-glow);border-color:rgba(52,211,153,0.3)"><div class="step-title" style="color:var(--green)">Відповідь</div><div class="step-math">$2x(x-3)(x+1)$</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ 5 -->
+  <div class="quiz-block" id="quiz-5">
+    <div class="quiz-header">
+      <div class="quiz-icon">📝</div>
+      <h4>Тест: Комбінування методів</h4>
+    </div>
+
+    <div class="quiz-question" data-qid="q5-1">
+      <div class="q-text">1. Розкласти: $5x^3 - 20x = ?$</div>
+      <div class="q-options">
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$5x(x^2 - 4)$</button>
+        <button class="q-option" data-correct="true" onclick="selectOption(this,true)">$5x(x-2)(x+2)$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$x(5x^2 - 20)$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$5(x^3 - 4x)$</button>
+      </div>
+      <div class="q-feedback" id="fb-q5-1"></div>
+    </div>
+
+    <div class="quiz-question" data-qid="q5-2">
+      <div class="q-text">2. Яка правильна послідовність розкладання $12a^4 - 3a^2$?</div>
+      <div class="q-options">
+        <button class="q-option" data-correct="true" onclick="selectOption(this,true)">Спільний множник $3a^2$, потім різниця квадратів</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">Спочатку різниця квадратів, потім спільний множник</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">Метод групування</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">Формула куба</button>
+      </div>
+      <div class="q-feedback" id="fb-q5-2"></div>
+    </div>
+
+    <div class="quiz-question" data-qid="q5-3">
+      <div class="q-text">3. Повне розкладання $12a^4 - 3a^2 = ?$</div>
+      <div class="q-options">
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$3a^2(4a^2 - 1)$</button>
+        <button class="q-option" data-correct="true" onclick="selectOption(this,true)">$3a^2(2a-1)(2a+1)$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$3a(2a-1)^2$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$a^2(12a^2 - 3)$</button>
+      </div>
+      <div class="q-feedback" id="fb-q5-3"></div>
+    </div>
+
+    <div style="text-align:center">
+      <button class="quiz-submit" onclick="submitQuiz('quiz-5', 3)">Перевірити відповіді</button>
+      <button class="reset-btn" onclick="resetQuiz('quiz-5')">Спробувати ще раз</button>
+    </div>
+    <div class="quiz-score" id="score-quiz-5"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 6: ADVANCED -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section class="lesson-section" id="sec-advanced">
+  <div class="section-header">
+    <div class="section-number">06</div>
+    <div class="section-meta">
+      <h3>Поглиблена практика</h3>
+      <span class="section-badge badge-practice">Складні задачі</span>
+    </div>
+  </div>
+
+  <div class="story-block">
+    <div class="story-icon">🔬</div>
+    <h4>Аналогія: Фізик і хвилі</h4>
+    <p>
+      Фізик, що вивчає хвилі, стикається з виразом типу $x^4 - 16$. 
+      Це не одразу виглядає як «різниця квадратів» — але якщо написати як $(x^2)^2 - 4^2$, детектив одразу впізнає структуру!
+      І далі всередині знову — різниця квадратів.
+    </p>
+  </div>
+
+  <div style="margin-top:20px">
+    <div class="highlight-box">
+      <p>Завдання: повне розкладання $x^4 - 16$</p>
+    </div>
+    <button class="reveal-btn" onclick="revealSteps('steps-9')">▶ Розв'язання</button>
+    <div id="steps-9" style="display:none">
+      <div class="steps-container">
+        <div class="step"><div class="step-num">1</div><div class="step-content"><div class="step-title">$x^4 - 16 = (x^2)^2 - 4^2$ — різниця квадратів!</div><div class="step-math">$(x^2 - 4)(x^2 + 4)$</div></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content"><div class="step-title">$(x^2 - 4)$ — ще раз різниця квадратів!</div><div class="step-math">$x^2 - 4 = (x-2)(x+2)$</div></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content"><div class="step-title">$(x^2 + 4)$ — вже не розкладається над ℝ</div></div></div>
+        <div class="step"><div class="step-num">✓</div><div class="step-content" style="background:var(--green-glow);border-color:rgba(52,211,153,0.3)"><div class="step-title" style="color:var(--green)">Відповідь</div><div class="step-math">$x^4 - 16 = (x-2)(x+2)(x^2+4)$</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:20px">
+    <div class="highlight-box">
+      <p>Застосування до рівнянь: розв'язати $x^2 - 4x + 4 = 0$</p>
+    </div>
+    <button class="reveal-btn" onclick="revealSteps('steps-10')">▶ Розв'язання</button>
+    <div id="steps-10" style="display:none">
+      <div class="steps-container">
+        <div class="step"><div class="step-num">1</div><div class="step-content"><div class="step-title">Розпізнаємо квадрат двочлена</div><div class="step-math">$x^2 - 4x + 4 = (x-2)^2$</div></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content"><div class="step-title">$(x-2)^2 = 0$</div><div class="step-math">$x - 2 = 0$</div></div></div>
+        <div class="step"><div class="step-num">✓</div><div class="step-content" style="background:var(--green-glow);border-color:rgba(52,211,153,0.3)"><div class="step-title" style="color:var(--green)">Відповідь</div><div class="step-math">$x = 2$ (подвійний корінь)</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ 6 -->
+  <div class="quiz-block" id="quiz-6">
+    <div class="quiz-header">
+      <div class="quiz-icon">📝</div>
+      <h4>Тест: Поглиблена практика</h4>
+    </div>
+
+    <div class="quiz-question" data-qid="q6-1">
+      <div class="q-text">1. Повне розкладання $a^4 - b^4 = ?$</div>
+      <div class="q-options">
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$(a^2-b^2)^2$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$(a-b)^4$</button>
+        <button class="q-option" data-correct="true" onclick="selectOption(this,true)">$(a-b)(a+b)(a^2+b^2)$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$(a^2-b^2)(a^2-b^2)$</button>
+      </div>
+      <div class="q-feedback" id="fb-q6-1"></div>
+    </div>
+
+    <div class="quiz-question" data-qid="q6-2">
+      <div class="q-text">2. Розв'язати рівняння $x^2 + 6x + 9 = 0$</div>
+      <div class="q-options">
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$x_1 = 3, x_2 = -3$</button>
+        <button class="q-option" data-correct="true" onclick="selectOption(this,true)">$x = -3$ (подвійний корінь)</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$x = 3$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">Коренів немає</button>
+      </div>
+      <div class="q-feedback" id="fb-q6-2"></div>
+    </div>
+
+    <div class="quiz-question" data-qid="q6-3">
+      <div class="q-text">3. При якому значенні $a$ вираз $x^2 + ax + 25$ є повним квадратом двочлена?</div>
+      <div class="q-options">
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$a = 5$</button>
+        <button class="q-option" data-correct="true" onclick="selectOption(this,true)">$a = 10$ або $a = -10$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$a = 25$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$a = \pm 5$</button>
+      </div>
+      <div class="q-feedback" id="fb-q6-3"></div>
+    </div>
+
+    <div style="text-align:center">
+      <button class="quiz-submit" onclick="submitQuiz('quiz-6', 3)">Перевірити відповіді</button>
+      <button class="reset-btn" onclick="resetQuiz('quiz-6')">Спробувати ще раз</button>
+    </div>
+    <div class="quiz-score" id="score-quiz-6"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECTION 7: FINAL TEST -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section class="lesson-section" id="sec-final">
+  <div class="section-header">
+    <div class="section-number">🏆</div>
+    <div class="section-meta">
+      <h3>Фінальний тест</h3>
+      <span class="section-badge badge-test">Самостійна робота</span>
+    </div>
+  </div>
+
+  <div class="story-block">
+    <div class="story-icon">🎓</div>
+    <h4>Час перевірити себе!</h4>
+    <p>
+      Обери метод самостійно для кожного виразу. В реальному тесті ніхто не підказує, яка формула потрібна — 
+      саме так ти маєш мислити як справжній математик-детектив.
+    </p>
+  </div>
+
+  <div class="quiz-block" id="quiz-final">
+    <div class="quiz-header">
+      <div class="quiz-icon">🏆</div>
+      <h4>Фінальний тест · 10 запитань</h4>
+    </div>
+
+    <div class="quiz-question" data-qid="qf-1">
+      <div class="q-text">1. Розкласти: $x^2 - 36 = ?$</div>
+      <div class="q-options">
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$(x-6)^2$</button>
+        <button class="q-option" data-correct="true" onclick="selectOption(this,true)">$(x-6)(x+6)$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$x(x-36)$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$(x+6)^2$</button>
+      </div>
+      <div class="q-feedback" id="fb-qf-1"></div>
+    </div>
+
+    <div class="quiz-question" data-qid="qf-2">
+      <div class="q-text">2. Розкласти: $4y^2 - 20y + 25 = ?$</div>
+      <div class="q-options">
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$(4y-5)^2$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$(2y-5)(2y+5)$</button>
+        <button class="q-option" data-correct="true" onclick="selectOption(this,true)">$(2y-5)^2$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$(2y+5)^2$</button>
+      </div>
+      <div class="q-feedback" id="fb-qf-2"></div>
+    </div>
+
+    <div class="quiz-question" data-qid="qf-3">
+      <div class="q-text">3. Розкласти: $3ab - 6a + 5b - 10 = ?$</div>
+      <div class="q-options">
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$(3a+5)(b-2)$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$(3a-5)(b+2)$</button>
+        <button class="q-option" data-correct="true" onclick="selectOption(this,true)">$(b-2)(3a+5)$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$(b+2)(3a-5)$</button>
+      </div>
+      <div class="q-feedback" id="fb-qf-3"></div>
+    </div>
+
+    <div class="quiz-question" data-qid="qf-4">
+      <div class="q-text">4. Розкласти: $2x^4 - 32 = ?$</div>
+      <div class="q-options">
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$2(x^2-4)(x^2+4)$</button>
+        <button class="q-option" data-correct="true" onclick="selectOption(this,true)">$2(x-2)(x+2)(x^2+4)$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$2x^2(x^2-16)$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$(2x-4)^4$</button>
+      </div>
+      <div class="q-feedback" id="fb-qf-4"></div>
+    </div>
+
+    <div class="quiz-question" data-qid="qf-5">
+      <div class="q-text">5. Розкласти: $18m^3n - 8mn^3 = ?$</div>
+      <div class="q-options">
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$2mn(9m^2 - 4n^2)$</button>
+        <button class="q-option" data-correct="true" onclick="selectOption(this,true)">$2mn(3m-2n)(3m+2n)$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$2m(9m^2-4n^3)$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$mn(18m^2-8n^2)$</button>
+      </div>
+      <div class="q-feedback" id="fb-qf-5"></div>
+    </div>
+
+    <div class="quiz-question" data-qid="qf-6">
+      <div class="q-text">6. Спростити: $(5x+2)^2 - (5x-2)^2 = ?$</div>
+      <div class="q-options">
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$100x^2$</button>
+        <button class="q-option" data-correct="true" onclick="selectOption(this,true)">$40x$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$8$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$50x^2 + 8$</button>
+      </div>
+      <div class="q-feedback" id="fb-qf-6"></div>
+    </div>
+
+    <div class="quiz-question" data-qid="qf-7">
+      <div class="q-text">7. Розкласти: $x^3 - 8 = ?$</div>
+      <div class="q-options">
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$(x-2)^3$</button>
+        <button class="q-option" data-correct="true" onclick="selectOption(this,true)">$(x-2)(x^2+2x+4)$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$(x-2)(x^2-2x+4)$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$(x+2)(x^2-2x+4)$</button>
+      </div>
+      <div class="q-feedback" id="fb-qf-7"></div>
+    </div>
+
+    <div class="quiz-question" data-qid="qf-8">
+      <div class="q-text">8. Розкласти: $a^2 - 2ab + b^2 - c^2 = ?$</div>
+      <div class="q-options">
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$(a+b-c)(a+b+c)$</button>
+        <button class="q-option" data-correct="true" onclick="selectOption(this,true)">$(a-b-c)(a-b+c)$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$(a-b)^2 - c^2$ (неповне розкладання)</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$(a-b-c)^2$</button>
+      </div>
+      <div class="q-feedback" id="fb-qf-8"></div>
+    </div>
+
+    <div class="quiz-question" data-qid="qf-9">
+      <div class="q-text">9. Розв'язати рівняння: $4x^2 - 12x + 9 = 0$</div>
+      <div class="q-options">
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$x = 3$ або $x = -3$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$x = 3/2$ та $x = -3/2$</button>
+        <button class="q-option" data-correct="true" onclick="selectOption(this,true)">$x = 3/2$ (подвійний корінь)</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$x = -3/2$ (подвійний корінь)</button>
+      </div>
+      <div class="q-feedback" id="fb-qf-9"></div>
+    </div>
+
+    <div class="quiz-question" data-qid="qf-10">
+      <div class="q-text">10. При якому значенні $k$ вираз $x^2 + kx + 16$ розкладається у квадрат двочлена?</div>
+      <div class="q-options">
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$k = 4$</button>
+        <button class="q-option" data-correct="true" onclick="selectOption(this,true)">$k = 8$ або $k = -8$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$k = 16$</button>
+        <button class="q-option" data-correct="false" onclick="selectOption(this,false)">$k = \pm 4$</button>
+      </div>
+      <div class="q-feedback" id="fb-qf-10"></div>
+    </div>
+
+    <div style="text-align:center">
+      <button class="quiz-submit" onclick="submitQuiz('quiz-final', 10)">🏆 Завершити тест</button>
+      <button class="reset-btn" onclick="resetQuiz('quiz-final')">Спробувати ще раз</button>
+    </div>
+    <div class="quiz-score" id="score-quiz-final"></div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<!-- ═══ STARS CANVAS + SCRIPTS ══════════════════════════ -->
+<script>
+// ── STARS ──────────────────────────────────────────────
+const canvas = document.getElementById('stars-canvas');
+const ctx = canvas.getContext('2d');
+let stars = [];
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
+function createStars() {
+  stars = [];
+  for (let i = 0; i < 120; i++) {
+    stars.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.2 + 0.2,
+      o: Math.random() * 0.6 + 0.1,
+      s: Math.random() * 0.3 + 0.1
+    });
+  }
+}
+
+function drawStars() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  stars.forEach(s => {
+    s.o += (Math.random() - 0.5) * 0.02;
+    s.o = Math.max(0.05, Math.min(0.7, s.o));
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(200,220,255,${s.o})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(drawStars);
+}
+
+resizeCanvas();
+createStars();
+drawStars();
+window.addEventListener('resize', () => { resizeCanvas(); createStars(); });
+
+// ── QUIZ ENGINE ─────────────────────────────────────────
+const quizAnswers = {};
+const quizCompleted = {};
+const totalQuizzes = 7;
+let completedCount = 0;
+
+function selectOption(btn, isCorrect) {
+  const questionEl = btn.closest('.quiz-question');
+  const qid = questionEl.dataset.qid;
+  const quizId = questionEl.closest('.quiz-block').id;
+
+  if (quizAnswers[qid] !== undefined) return; // already answered
+
+  quizAnswers[qid] = isCorrect;
+  const allBtns = questionEl.querySelectorAll('.q-option');
+  allBtns.forEach(b => {
+    b.disabled = true;
+    if (b.dataset.correct === 'true') b.classList.add('correct');
+  });
+
+  if (!isCorrect) btn.classList.add('wrong');
+
+  const fb = document.getElementById('fb-' + qid);
+  if (fb) {
+    fb.className = 'q-feedback show ' + (isCorrect ? 'correct' : 'wrong');
+    fb.textContent = isCorrect
+      ? '✓ Правильно! Чудова робота!'
+      : '✗ Не зовсім. Правильну відповідь виділено зеленим — подивися уважно.';
+  }
+
+  renderKatex();
+}
+
+function submitQuiz(quizId, total) {
+  const quiz = document.getElementById(quizId);
+  const questions = quiz.querySelectorAll('.quiz-question');
+  let answered = 0;
+  let correct = 0;
+
+  questions.forEach(q => {
+    const qid = q.dataset.qid;
+    if (quizAnswers[qid] !== undefined) answered++;
+    if (quizAnswers[qid] === true) correct++;
+  });
+
+  if (answered < total) {
+    const btn = quiz.querySelector('.quiz-submit');
+    btn.textContent = `Відповідь на всі ${total} запитань!`;
+    setTimeout(() => {
+      btn.textContent = quizId === 'quiz-final' ? '🏆 Завершити тест' : 'Перевірити відповіді';
+    }, 1500);
+    return;
+  }
+
+  const scoreDiv = document.getElementById('score-' + quizId);
+  scoreDiv.classList.add('show');
+
+  const pct = Math.round((correct / total) * 100);
+  const grade = pct >= 80 ? 'great' : pct >= 50 ? 'ok' : 'poor';
+  const msg = pct >= 80
+    ? 'Чудово! Ти справжній математик-детектив! 🎉'
+    : pct >= 50
+    ? 'Непогано! Ще трохи практики — і будеш ідеальним. 💪'
+    : 'Варто повторити матеріал цього розділу. Ти впораєшся! 📚';
+
+  scoreDiv.innerHTML = `
+    <div class="score-circle ${grade}">${pct}%</div>
+    <p style="font-size:15px;font-weight:700;margin-bottom:6px">${correct}/${total} правильних відповідей</p>
+    <p style="font-size:13px;color:var(--muted)">${msg}</p>
+  `;
+
+  // Update progress
+  if (!quizCompleted[quizId]) {
+    quizCompleted[quizId] = true;
+    completedCount++;
+    updateProgress();
+  }
+
+  quiz.querySelector('.quiz-submit').disabled = true;
+  renderKatex();
+}
+
+function resetQuiz(quizId) {
+  const quiz = document.getElementById(quizId);
+  const questions = quiz.querySelectorAll('.quiz-question');
+
+  questions.forEach(q => {
+    const qid = q.dataset.qid;
+    delete quizAnswers[qid];
+    q.querySelectorAll('.q-option').forEach(b => {
+      b.disabled = false;
+      b.classList.remove('correct', 'wrong');
+    });
+    const fb = document.getElementById('fb-' + qid);
+    if (fb) fb.className = 'q-feedback';
+  });
+
+  const scoreDiv = document.getElementById('score-' + quizId);
+  if (scoreDiv) scoreDiv.classList.remove('show');
+
+  const btn = quiz.querySelector('.quiz-submit');
+  if (btn) btn.disabled = false;
+}
+
+// ── PROGRESS ─────────────────────────────────────────────
+function updateProgress() {
+  const pct = Math.round((completedCount / totalQuizzes) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = pct + '%';
+}
+
+// ── REVEAL STEPS ─────────────────────────────────────────
+function revealSteps(id) {
+  const container = document.getElementById(id);
+  if (!container) return;
+  container.style.display = 'block';
+  container.querySelectorAll('.step').forEach((s, i) => {
+    setTimeout(() => {
+      s.classList.add('visible');
+      renderKatex();
+    }, i * 200);
+  });
+}
+
+// ── NAV ACTIVE ────────────────────────────────────────────
+function setActive(el) {
+  document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// Scroll spy
+const sections = document.querySelectorAll('.lesson-section');
+const navItems = document.querySelectorAll('.nav-item');
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const id = e.target.id;
+      navItems.forEach(item => {
+        item.classList.remove('active');
+        if (item.getAttribute('href') === '#' + id) {
+          item.classList.add('active');
+        }
+      });
+    }
+  });
+}, { rootMargin: '-40% 0px -40% 0px' });
+
+sections.forEach(s => observer.observe(s));
+
+// ── KATEX RE-RENDER ───────────────────────────────────────
+function renderKatex() {
+  if (typeof renderMathInElement !== 'undefined') {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '$', right: '$', display: false }
+      ],
+      throwOnError: false
+    });
+  }
+}
+
+// Re-render after everything loads
+window.addEventListener('load', () => setTimeout(renderKatex, 300));
+</script>
+</body>
+</html>
